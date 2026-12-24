@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Projection Detective: practise first-angle projection</title>
+<meta name="description" content="Free browser game to practise first-angle orthographic projection for engineering graphics. Match the left side view to the front and top views.">
+<meta property="og:title" content="Projection Detective">
+<meta property="og:description" content="Can you find the missing left side view? A free engineering graphics game.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0b6e8a">
+<meta name="claude:search" content="A browser game for practising first-angle orthographic projection in engineering graphics. You see the front and top views of a random solid and pick the matching left side view from four options. It has three levels, lives, a timer, hints, scores and a local leaderboard, drawn like a drafting sheet. Similar to an engineering drawing quiz.">
+<style>
+:root{--bg:#f1f4f2;--grid:#d5ddd8;--panel:#ffffff;--text:#16212b;--muted:#5b6b78;--accent:#0b6e8a;--btnt:#ffffff;--good:#1c8a4a;--bad:#c0392b;--line:#c3ced6;--paper:#fdfdf8;--ink:#16212b;--fill:#dcebf5;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a24;--grid:#17293a;--panel:#14232f;--text:#e6eef3;--muted:#92a5b3;--accent:#4cc3e3;--btnt:#08202b;--good:#4ade80;--bad:#f87171;--line:#27414f}}
+:root[data-theme="dark"]{--bg:#0e1a24;--grid:#17293a;--panel:#14232f;--text:#e6eef3;--muted:#92a5b3;--accent:#4cc3e3;--btnt:#08202b;--good:#4ade80;--bad:#f87171;--line:#27414f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background-color:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;min-height:100vh}
+main{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+h1,h2{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;margin:0;font-weight:700;letter-spacing:-.01em}
+h1{font-size:clamp(2rem,6vw,3rem);line-height:1.05}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px}
+.sub{color:var(--muted);margin:6px 0 18px;max-width:60ch}
+button{font:inherit;font-weight:600;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--btnt);border-radius:4px;padding:9px 18px}
+button.alt{background:transparent;color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+input{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:4px;background:var(--paper);color:#16212b;width:min(260px,100%)}
+ul.rules{padding-left:20px;margin:0 0 18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+ol.lb{margin:6px 0 0;padding-left:22px;font-variant-numeric:tabular-nums}
+.bar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:600;margin-bottom:10px}
+.sheet{background:var(--paper);color:#16212b;border:2px solid var(--ink);padding:12px;display:flex;flex-wrap:wrap;gap:14px 28px;justify-content:center}
+.sheet figure{margin:0;text-align:center}
+.sheet figcaption{font-size:.8rem;margin-top:2px;color:#4a5a66}
+.qbox{display:flex;align-items:center;justify-content:center;border:2px dashed #7c8b96;color:#7c8b96;font:700 2.2rem Georgia,serif}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+@media(max-width:620px){.opts{grid-template-columns:repeat(2,1fr)}}
+.opt{background:var(--paper);border:3px solid var(--line);padding:8px 4px 4px;position:relative;border-radius:4px;color:#16212b}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt b{position:absolute;left:8px;top:4px;font-size:.8rem;color:#4a5a66}
+.opt.good{border-color:var(--good)}.opt.bad{border-color:var(--bad)}
+.opt:disabled{opacity:1}
+#msg{min-height:3.2em;font-weight:500}
+.hide{display:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:620px){.grid2{grid-template-columns:1fr}}
+.card h2{font-size:1.2rem;margin-bottom:8px}
+.card ul{margin:0;padding-left:20px}
+footer{max-width:860px;margin:0 auto;padding:0 16px 28px;color:var(--muted);font-size:.9rem}
+footer a{color:var(--accent)}
+footer .row{justify-content:space-between;border-top:1px solid var(--line);padding-top:12px}
+.note{color:var(--muted);font-size:.9rem;margin:8px 0 0}
+</style>
+</head>
+<body>
+<main id="app"><noscript>This game needs JavaScript. Please enable it in your browser.</noscript></main>
+<footer id="ft"></footer>
+<script>
+const LV={1:{n:"Easy",W:3,D:2,H:2,e:0},2:{n:"Medium",W:3,D:3,H:3,e:.1},3:{n:"Hard",W:4,D:3,H:3,e:.25}};
+const QPL=5,TL=30,HP=3,LIVES=3;
+const HINTS=["The height of the left side view equals the height of the front view.","The width of the left side view equals the depth (vertical size) of the top view.","The bottom edge of the top view, the front of the object, becomes the right edge of the left side view."];
+/* EDIT THESE before you put the site online */
+const CONFIG={college:"RV College of Engineering, Bengaluru",course:"Computer Aided Engineering Graphics, Experiential Learning (EL-18)",team:"Add your team member names here",feedback:""};
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- projection engine ---------- */
+function heightmap(c){for(;;){const hm=[];for(let x=0;x<c.W;x++){hm.push([]);for(let y=0;y<c.D;y++)hm[x].push(Math.random()<c.e?0:ri(1,c.H));}
+const f=hm.flat().filter(v=>v>0);if(f.length>=3&&Math.max(...f)==c.H&&new Set(f).size>=2)return hm;}}
+const toVox=hm=>{const v=[];hm.forEach((r,x)=>r.forEach((h,y)=>{for(let z=0;z<h;z++)v.push([x,y,z])}));return v};
+function project(v,view,D){const m=new Map();for(const[x,y,z]of v){let k,d;
+if(view=="front"){k=[x,z];d=y}else if(view=="top"){k=[x,y];d=-z}else{k=[D-1-y,z];d=x}
+const s=k+"";if(!m.has(s)||d<m.get(s).d)m.set(s,{u:k[0],v:k[1],d})}return m}
+function edges(m){const s=new Set();for(const{u,v,d}of m.values()){
+[[u-1,v,[u,v,u,v+1]],[u+1,v,[u+1,v,u+1,v+1]],[u,v+1,[u,v+1,u+1,v+1]],[u,v-1,[u,v,u+1,v]]].forEach(([a,b,sg])=>{const n=m.get(a+","+b);if(!n||n.d!==d)s.add(sg.join())})}return s}
+const sig=m=>[...m.keys()].sort().join("|")+"#"+[...edges(m)].sort().join("|");
+const mirror=(m,D)=>{const r=new Map();for(const c of m.values()){const u=D-1-c.u;r.set(u+","+c.v,{u,v:c.v,d:c.d})}return r};
+function makeQ(l){const c=LV[l];for(;;){const hm=heightmap(c),v=toVox(hm),ans=project(v,"left",c.D),seen=new Set([sig(ans)]),dis=[];
+const mm=mirror(ans,c.D);if(!seen.has(sig(mm))){seen.add(sig(mm));dis.push({k:"mirror",m:mm})}
+for(let t=0;t<200&&dis.length<3;t++){const h2=hm.map(r=>r.slice()),x=ri(0,c.W-1),y=ri(0,c.D-1),nv=ri(c.e>0?0:1,c.H);
+if(nv==h2[x][y])continue;h2[x][y]=nv;if(!h2.flat().some(a=>a))continue;
+let m2=project(toVox(h2),"left",c.D);if(Math.random()<.3)m2=mirror(m2,c.D);
+const s=sig(m2);if(!seen.has(s)){seen.add(s);dis.push({k:"wrong",m:m2})}}
+if(dis.length==3){const opts=[{k:"correct",m:ans},...dis].sort(()=>Math.random()-.5);
+return{c,v,front:project(v,"front",c.D),top:project(v,"top",c.D),ans,opts,ci:opts.findIndex(o=>o.k=="correct")}}}}
+
+/* ---------- drawing (SVG) ---------- */
+function viewSVG(m,cols,rows,s=34){const p=6,w=cols*s+2*p,h=rows*s+2*p;
+let o=`<svg viewBox="0 0 ${w} ${h}" width="${w}" style="max-width:100%;height:auto" aria-hidden="true">`;
+for(const c of m.values())o+=`<rect x="${p+c.u*s}" y="${p+(rows-1-c.v)*s}" width="${s}" height="${s}" fill="var(--fill)"/>`;
+for(const e of edges(m)){const[a,b,c,d]=e.split(",").map(Number);
+o+=`<line x1="${p+a*s}" y1="${p+(rows-b)*s}" x2="${p+c*s}" y2="${p+(rows-d)*s}" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>`}
+return o+"</svg>"}
+function isoSVG(v){const P=(x,y,z)=>[.866*(x+y),-(z+.5*(y-x))],pts=[];
+for(const[x,y,z]of v)for(let i=0;i<8;i++)pts.push(P(x+(i&1),y+((i>>1)&1),z+((i>>2)&1)));
+const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),mnx=Math.min(...xs),mxx=Math.max(...xs),mny=Math.min(...ys),mxy=Math.max(...ys);
+const W=230,H=190,sc=Math.min((W-12)/(mxx-mnx),(H-12)/(mxy-mny),40),ox=(W-(mxx-mnx)*sc)/2-mnx*sc,oy=(H-(mxy-mny)*sc)/2-mny*sc;
+const T=(x,y,z)=>{const[a,b]=P(x,y,z);return(ox+a*sc).toFixed(1)+","+(oy+b*sc).toFixed(1)};
+let o=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" aria-hidden="true">`;
+[...v].sort((a,b)=>(a[0]-a[1]+a[2])-(b[0]-b[1]+b[2])).forEach(([x,y,z])=>{
+[[[[x,y,z+1],[x+1,y,z+1],[x+1,y+1,z+1],[x,y+1,z+1]],"#bfe6f5"],[[[x,y,z],[x+1,y,z],[x+1,y,z+1],[x,y,z+1]],"#7cc4e0"],[[[x+1,y,z],[x+1,y+1,z],[x+1,y+1,z+1],[x+1,y,z+1]],"#3f9fc4"]]
+.forEach(([poly,col])=>{o+=`<polygon points="${poly.map(p=>T(...p)).join(" ")}" fill="${col}" stroke="#16212b" stroke-width="1"/>`})});
+return o+"</svg>"}
+
+/* ---------- leaderboard (per-device) ---------- */
+function loadLB(){try{return JSON.parse(localStorage.getItem("pd-lb")||"[]")}catch(e){return[]}}
+function saveLB(name,score){const lb=loadLB();lb.push({name,score,date:new Date().toLocaleDateString("en-IN")});lb.sort((a,b)=>b.score-a.score);
+const t=lb.slice(0,10);try{localStorage.setItem("pd-lb",JSON.stringify(t))}catch(e){}return t}
+const lbHTML=lb=>lb.length?`<ol class="lb">${lb.slice(0,5).map(r=>`<li>${esc(r.name)}, ${r.score} points <span style="color:var(--muted)">(${esc(r.date)})</span></li>`).join("")}</ol>`:`<p class="sub" style="margin:6px 0 0">No scores yet. Be the first detective.</p>`;
+
+/* ---------- game ---------- */
+const app=$("#app");let G={},timer=null;
+function footer(){const f=CONFIG.feedback;$("#ft").innerHTML=`<div class="row"><span>Made by ${esc(CONFIG.team)}<br>${esc(CONFIG.course)}, ${esc(CONFIG.college)}.</span>
+<span class="row"><button class="alt" id="share">Share this game</button>${f?`<a href="${esc(f)}" target="_blank" rel="noopener">Send feedback</a>`:""}</span></div><p class="note" id="sh"></p>`;
+$("#share").onclick=async()=>{const u=location.href,sh=$("#sh");try{if(navigator.share){await navigator.share({title:"Projection Detective",text:"Can you find the missing left side view?",url:u});return}}catch(e){return}
+try{await navigator.clipboard.writeText(u);sh.textContent="Link copied. Send it to your friends."}catch(e){sh.textContent="Copy the address from your browser’s address bar to share."}}}
+function start(){app.innerHTML=`<h1>Projection Detective</h1>
+<p class="sub">You have the front and top views of a solid. Find the missing left side view.</p>
+<div class="card"><h2 style="font-size:1.2rem;margin-bottom:8px">How to play</h2><ul class="rules">
+<li>Each case shows the front view (FV) and top view (TV) in first-angle projection.</li>
+<li>Pick the correct left side view (LSV) from four options. Click one or press 1 to 4.</li>
+<li>3 levels with 5 cases each. You have 3 lives and 30 seconds per case.</li>
+<li>Fast answers and streaks earn bonus points. A hint costs 3 points.</li></ul>
+<div class="row"><label for="nm">Detective name</label><input id="nm" maxlength="14" value="Detective" autocomplete="off"><button id="go">Start investigation</button></div></div>
+<div class="grid2"><div class="card"><h2>Quick revision: first-angle projection</h2><ul>
+<li>The object sits between you and the plane of projection.</li>
+<li>The top view is drawn below the front view.</li>
+<li>The left side view is drawn to the right of the front view.</li>
+<li>FV and TV have the same width. FV and LSV have the same height.</li>
+<li>The width of the LSV equals the depth shown in the TV.</li>
+<li>The front of the object is at the bottom of the TV and the right of the LSV.</li></ul></div>
+<div class="card"><h2>Top detectives on this device</h2>${lbHTML(loadLB())}
+<p class="note">Scores are saved only in this browser.</p></div></div>`;footer();
+$("#go").onclick=()=>{$("#ft").innerHTML="";G={name:($("#nm").value.trim()||"Detective").slice(0,14),level:1,qn:0,score:0,lives:LIVES,streak:0};build();next()};
+$("#nm").addEventListener("keydown",e=>{if(e.key=="Enter")$("#go").click()})}
+function build(){app.innerHTML=`<div class="bar"><span id="s-lv"></span><span id="s-sc"></span><span id="s-li"></span><span id="s-ti"></span></div>
+<div class="sheet" id="sheet"></div>
+<h2 style="font-size:1.15rem;margin-top:16px">Which one is the left side view?</h2>
+<div class="opts" id="opts"></div>
+<p id="msg" aria-live="polite"></p>
+<div class="row"><button class="alt" id="hint">Hint (−${HP} points)</button><button id="nx">Next</button></div>`;
+$("#hint").onclick=hint;$("#nx").onclick=next}
+function updateStatus(){$("#s-lv").textContent=`Level ${G.level}: ${LV[G.level].n}, case ${G.qn} of ${QPL}`;$("#s-sc").textContent=`Score: ${G.score}`;
+$("#s-li").textContent="Lives: "+"♥ ".repeat(G.lives)}
+function sheet(reveal){const q=G.q,{W,D,H}=q.c;
+$("#sheet").innerHTML=`<div><figure>${viewSVG(q.front,W,H)}<figcaption>Front view (FV)</figcaption></figure>
+<figure style="margin-top:10px">${viewSVG(q.top,W,D)}<figcaption>Top view (TV)</figcaption></figure></div>
+<figure>${reveal?viewSVG(q.ans,D,H):`<div class="qbox" style="width:${D*34+12}px;height:${H*34+12}px">?</div>`}<figcaption>Left side view (LSV)</figcaption></figure>
+${reveal?`<figure>${isoSVG(q.v)}<figcaption>The solid (isometric)</figcaption></figure>`:""}`}
+function next(){if(G.lives<=0)return end(false);
+if(G.qn>=QPL){G.level++;G.qn=0;if(G.level>3)return end(true)}
+G.qn++;G.q=makeQ(G.level);G.done=false;G.hinted=false;G.hn=0;G.t=TL;updateStatus();sheet(false);
+const{D,H}=G.q.c;$("#opts").innerHTML=G.q.opts.map((o,i)=>`<button class="opt" data-i="${i}" aria-label="Option ${i+1}"><b>${i+1}</b>${viewSVG(o.m,D,H,28)}</button>`).join("");
+document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+$("#msg").textContent="";$("#msg").style.color="";$("#nx").disabled=true;$("#nx").textContent="Next";$("#hint").disabled=false;tick()}
+function tick(){clearInterval(timer);const show=()=>{$("#s-ti").textContent=`Time: ${G.t}s`;$("#s-ti").style.color=G.t<=10?"var(--bad)":""};show();
+timer=setInterval(()=>{G.t--;show();if(G.t<=0)answer(null)},1000)}
+function hint(){if(G.done)return;G.hinted=true;const m=$("#msg");m.style.color="";m.textContent="Hint: "+HINTS[G.hn++%HINTS.length]}
+function answer(c){if(G.done)return;G.done=true;clearInterval(timer);const q=G.q;let msg,col;
+if(c===q.ci){G.streak++;const pts=Math.max(10*G.level+Math.floor(G.t/3)+Math.min(G.streak-1,5)*2-(G.hinted?HP:0),1);G.score+=pts;
+msg=`Correct! +${pts} points (streak ×${G.streak}). You look from the left, so the front of the solid appears on the right of the view.`;col="var(--good)"}
+else{G.streak=0;G.lives--;const k=c===null?"time":q.opts[c].k;
+msg=k=="time"?"Time’s up! ":k=="mirror"?"That is the right side view (a mirror image). For the left side view you look from the left, so the front of the solid appears on the right. ":"Not quite. Check each column’s height against the FV and its width against the depth in the TV. ";
+msg+=`The correct option is ${q.ci+1}.`;col="var(--bad)"}
+document.querySelectorAll(".opt").forEach((b,i)=>{b.disabled=true;if(i==q.ci)b.classList.add("good");else if(i===c)b.classList.add("bad")});
+$("#msg").textContent=msg;$("#msg").style.color=col;updateStatus();sheet(true);$("#hint").disabled=true;
+const n=$("#nx");n.disabled=false;n.textContent=G.lives<=0?"See result":(G.level==3&&G.qn==QPL)?"Finish":"Next";n.focus()}
+function end(won){clearInterval(timer);const lb=saveLB(G.name,G.score);
+app.innerHTML=`<h1>${won?"Case closed. You win!":"Game over"}</h1><p class="sub">${esc(G.name)}, your final score is <b>${G.score}</b>.</p>
+<div class="card"><h2 style="font-size:1.2rem">Top detectives on this device</h2>${lbHTML(lb)}</div>
+<div class="row" style="margin-top:14px"><button id="again">Play again</button><button class="alt" id="menu">Main menu</button></div>`;
+$("#again").onclick=()=>{$("#ft").innerHTML="";G={name:G.name,level:1,qn:0,score:0,lives:LIVES,streak:0};build();next()};$("#menu").onclick=start;footer()}
+document.addEventListener("keydown",e=>{if(G.q&&!G.done&&/^[1-4]$/.test(e.key)&&$(".opt"))answer(+e.key-1)});
+start();
+</script>
+</body>
+</html>
