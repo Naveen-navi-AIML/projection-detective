@@ -32,9 +32,9 @@ Open `index.html` in any browser. No installation needed.
 Edit the `CONFIG` line near the top of the script in `index.html`: college, course, team names and an optional feedback form link (for example a Google Form).
 
 ## Team
-NAVEEN
-RAKSHIT R BHAT
-PRATHVIRAJ 
+NAVEEN,
+RAKSHIT R BHAT,
+PRATHVIRAJ ,
 AZHAN
 ## Course
 Computer Aided Engineering Graphics, Experiential Learning (EL-18), RV College of Engineering, ACY 2026-27 ODD semester.
