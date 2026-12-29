@@ -1,5 +1,3 @@
-# projection-detective
-Free browser game to practise first-angle orthographic projection: match the left side view to the front and top views. Built with HTML, JavaScript and SVG.
 # Projection Detective
 
 A free browser game to practise **first-angle orthographic projection** (engineering graphics).
@@ -21,21 +19,21 @@ You are shown the Front View and Top View of a random solid, and you must pick t
 2. The code projects it into Front, Top and Left Side views using first-angle rules.
 3. Wrong options are generated from a mirror image (the right side view) and slightly modified solids.
 
+## Files
+- `index.html`: the complete website (HTML, CSS, JavaScript and SVG in one file)
+- `projection_detective.py`: the desktop version of the same game (Python + Tkinter)
+- `README.md`: this file
+
 ## Run locally
-Open `index.html` in any browser. No installation needed.
-
-## Deploy free
-**GitHub Pages:** upload `index.html` to a public repository, then Settings → Pages → Branch `main` → Save.
-**Netlify:** drag the folder containing `index.html` onto app.netlify.com/drop.
-
-## Customise
-Edit the `CONFIG` line near the top of the script in `index.html`: college, course, team names and an optional feedback form link (for example a Google Form).
+**Website:** open `index.html` in any browser. No installation needed.
+**Desktop version:** install Python 3.8+ and run `python projection_detective.py`.
 
 ## Team
-NAVEEN,
-RAKSHIT R BHAT,
-PRATHVIRAJ ,
-AZHAN
+- Naveen
+- Rakshith R Bhat
+- Mohammed Azhan
+- Prathviraj
+
 ## Course
 Computer Aided Engineering Graphics, Experiential Learning (EL-18), RV College of Engineering, ACY 2026-27 ODD semester.
 
