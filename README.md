@@ -5,7 +5,7 @@ Free browser game to practise first-angle orthographic projection: match the lef
 A free browser game to practise **first-angle orthographic projection** (engineering graphics).
 You are shown the Front View and Top View of a random solid, and you must pick the correct **Left Side View** from four options.
 
-**Play online:** (paste your link here after deploying)
+**Play online:** https://naveen-navi-aiml.github.io/projection-detective/
 
 ## Features
 - 3 levels (Easy, Medium, Hard), 5 cases each
